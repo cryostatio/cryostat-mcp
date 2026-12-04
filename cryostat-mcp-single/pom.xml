@@ -10,6 +10,7 @@
     
     <artifactId>cryostat-mcp-single</artifactId>
     <name>cryostat-mcp-single</name>
+    <description>Standalone stdio MCP server for a single Cryostat instance</description>
 
     <dependencies>
         <!-- Core library dependency -->
