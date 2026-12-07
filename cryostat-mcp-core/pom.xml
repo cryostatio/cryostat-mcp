@@ -11,6 +11,7 @@
     <artifactId>cryostat-mcp-core</artifactId>
     <name>cryostat-mcp-core</name>
     <description>Core library of shared MCP tool and client logic for Cryostat MCP servers</description>
+    <url>https://github.com/cryostatio/cryostat-mcp/tree/main/cryostat-mcp-core</url>
 
     <dependencies>
         <!-- API-only dependencies with provided scope -->
