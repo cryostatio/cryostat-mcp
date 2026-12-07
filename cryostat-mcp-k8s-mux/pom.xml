@@ -10,6 +10,7 @@
     
     <artifactId>cryostat-mcp-k8s-mux</artifactId>
     <name>cryostat-mcp-k8s-mux</name>
+    <description>HTTP MCP server that multiplexes requests across multiple Cryostat instances discovered in a Kubernetes cluster</description>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

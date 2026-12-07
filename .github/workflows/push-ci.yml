@@ -18,6 +18,26 @@ env:
   CI_IMG: quay.io/cryostat/cryostat-mcp-k8s-mux
 
 jobs:
+  get-version:
+    runs-on: ubuntu-latest
+    if: ${{ github.repository_owner == 'cryostatio' }}
+    outputs:
+      project-version: ${{ steps.get-version.outputs.project-version }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - id: get-version
+      run: |
+        PROJECT_VERSION="$(./mvnw -B -U -q -DforceStdout help:evaluate -Dexpression=project.version)"
+        echo "project-version=${PROJECT_VERSION}" >> "${GITHUB_OUTPUT}"
+
+  publish-snapshot:
+    needs: get-version
+    if: ${{ github.repository_owner == 'cryostatio' && github.ref == 'refs/heads/main' && endsWith(needs.get-version.outputs.project-version, '-SNAPSHOT') }}
+    uses: ./.github/workflows/maven-central-publish.yml
+    secrets: inherit
+    with:
+      publish-cmd: './release-snapshot.sh'
+
   build-and-push:
     runs-on: ubuntu-latest
     if: ${{ github.repository_owner == 'cryostatio' }}

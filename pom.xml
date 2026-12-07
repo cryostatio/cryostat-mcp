@@ -1,11 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
+    <name>cryostat-mcp-parent</name>
+    <description>Model Context Protocol (MCP) servers for Cryostat</description>
+    <url>https://github.com/cryostatio/cryostat-mcp</url>
+    <inceptionYear>2026</inceptionYear>
+    <packaging>pom</packaging>
+
     <groupId>io.cryostat</groupId>
     <artifactId>cryostat-mcp-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <packaging>pom</packaging>
-    <name>cryostat-mcp-parent</name>
+
+    <licenses>
+        <license>
+            <name>The Apache License, Version 2.0</name>
+            <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>The Cryostat Authors</name>
+            <organization>Cryostat</organization>
+            <organizationUrl>https://cryostat.io</organizationUrl>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://github.com/cryostatio/cryostat-mcp.git</connection>
+        <developerConnection>scm:git:ssh://github.com:cryostatio/cryostat-mcp.git</developerConnection>
+        <url>https://github.com/cryostatio/cryostat-mcp/tree/main</url>
+    </scm>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/cryostatio/cryostat-mcp</url>
+        </repository>
+    </distributionManagement>
 
     <modules>
         <module>cryostat-mcp-core</module>
@@ -27,6 +62,9 @@
         <com.mycila.license.maven.plugin.version>5.1.2</com.mycila.license.maven.plugin.version>
         <com.google.java-format.version>1.28.0</com.google.java-format.version>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
+        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+        <jreleaser-maven-plugin.version>1.27.0</jreleaser-maven-plugin.version>
     </properties>
 
     <dependencyManagement>
@@ -171,6 +209,131 @@
                 <skipITs>false</skipITs>
                 <quarkus.native.enabled>true</quarkus.native.enabled>
             </properties>
+        </profile>
+
+        <!--
+            Stage all reactor module artifacts into a single local repository
+            directory so that the root-level jreleaser:full-release/deploy goals
+            can pick them all up at once, regardless of which module ran `deploy`.
+        -->
+        <profile>
+            <id>publication</id>
+            <properties>
+                <altDeploymentRepository>local::file:${maven.multiModuleProjectDirectory}/target/staging-deploy</altDeploymentRepository>
+            </properties>
+            <build>
+                <defaultGoal>deploy</defaultGoal>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>${maven-javadoc-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                                <configuration>
+                                    <attach>true</attach>
+                                    <failOnError>false</failOnError>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>${maven-source-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                                <configuration>
+                                    <attach>true</attach>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>snapshots</id>
+            <repositories>
+                <repository>
+                    <id>central.sonatype.com-snapshot</id>
+                    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+                    <releases>
+                        <enabled>false</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                        <updatePolicy>always</updatePolicy>
+                    </snapshots>
+                </repository>
+            </repositories>
+        </profile>
+
+        <!--
+            Runs only from the root module (inherited=false) once all modules
+            have already staged their artifacts under target/staging-deploy via
+            the `publication` profile.
+        -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.jreleaser</groupId>
+                        <artifactId>jreleaser-maven-plugin</artifactId>
+                        <version>${jreleaser-maven-plugin.version}</version>
+                        <inherited>false</inherited>
+                        <configuration>
+                            <jreleaser>
+                                <signing>
+                                    <active>ALWAYS</active>
+                                    <armored>true</armored>
+                                </signing>
+                                <deploy>
+                                    <maven>
+                                        <mavenCentral>
+                                            <release-deploy>
+                                                <active>RELEASE</active>
+                                                <url>https://central.sonatype.com/api/v1/publisher</url>
+                                                <stagingRepositories>target/staging-deploy</stagingRepositories>
+                                            </release-deploy>
+                                        </mavenCentral>
+                                        <nexus2>
+                                            <snapshot-deploy>
+                                                <active>SNAPSHOT</active>
+                                                <snapshotUrl>https://central.sonatype.com/repository/maven-snapshots/</snapshotUrl>
+                                                <applyMavenCentralRules>true</applyMavenCentralRules>
+                                                <snapshotSupported>true</snapshotSupported>
+                                                <closeRepository>true</closeRepository>
+                                                <releaseRepository>true</releaseRepository>
+                                                <stagingRepositories>target/staging-deploy</stagingRepositories>
+                                            </snapshot-deploy>
+                                        </nexus2>
+                                    </maven>
+                                </deploy>
+                                <release>
+                                    <github>
+                                        <owner>cryostatio</owner>
+                                        <name>cryostat-mcp</name>
+                                        <skipTag>true</skipTag>
+                                        <overwrite>false</overwrite>
+                                        <sign>true</sign>
+                                    </github>
+                                </release>
+                            </jreleaser>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 </project>
