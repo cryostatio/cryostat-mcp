@@ -32,13 +32,13 @@ import io.cryostat.mcp.model.EventTemplate;
 import io.cryostat.mcp.model.RecordingDescriptor;
 import io.cryostat.mcp.model.graphql.StoppedRecording;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.fabric8.kubernetes.api.model.Duration;
 import io.quarkiverse.mcp.server.MetaField;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import tools.jackson.core.JacksonException;
 
 @ApplicationScoped
 public class K8sOrientedTools {
@@ -116,7 +116,7 @@ public class K8sOrientedTools {
                             required = true,
                             defaultValue = "0s")
                     String duration)
-            throws ParseException, JsonProcessingException {
+            throws ParseException, JacksonException {
         CryostatMCP mcp = instanceManager.createInstance(namespace);
         long targetId = podNameResolver.resolvePodNameToTargetId(namespace, podName);
         String recordingName = UUID.randomUUID().toString();

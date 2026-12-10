@@ -51,10 +51,10 @@ import io.cryostat.mcp.model.Target;
 import io.cryostat.mcp.model.graphql.StoppedRecording;
 import io.cryostat.mcp.model.graphql.TargetNodeForStop;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 public class CryostatMCP {
 
@@ -276,7 +276,7 @@ public class CryostatMCP {
             String templateName,
             String templateType,
             long duration)
-            throws JsonProcessingException {
+            throws JacksonException {
         return rest.startRecording(
                 targetId,
                 recordingName,
@@ -819,7 +819,7 @@ public class CryostatMCP {
                             new IOException(
                                     "Server-side recording synthesis failed for job: " + jobId));
                 }
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 // ignore unrelated or malformed notifications
             }
         }
@@ -918,7 +918,7 @@ public class CryostatMCP {
                 } else if ("ReportFailure".equals(category)) {
                     result.complete(false);
                 }
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 // ignore unrelated or malformed notifications
             }
         }

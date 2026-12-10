@@ -22,7 +22,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import io.cryostat.mcp.CryostatMCP;
 import io.cryostat.mcp.CryostatRESTClient;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.smallrye.graphql.client.typesafe.api.TypesafeGraphQLClientBuilder;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -30,6 +29,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.RestClientBuilder;
 import org.jboss.logging.Logger;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Manages creation of CryostatMCP instances for different Cryostat deployments. Routes requests to

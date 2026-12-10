@@ -53,8 +53,6 @@ import io.cryostat.mcp.model.graphql.StoppedRecording;
 import io.cryostat.mcp.model.graphql.TargetNodeForStop;
 import io.cryostat.mcp.model.graphql.TargetWithStop;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import jakarta.ws.rs.WebApplicationException;
@@ -65,6 +63,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 class CryostatMCPTest {
@@ -435,7 +435,7 @@ class CryostatMCPTest {
     }
 
     @Test
-    void testStartTargetRecording() throws JsonProcessingException {
+    void testStartTargetRecording() throws JacksonException {
         long targetId = 123L;
         String recordingName = "test-recording";
         String templateName = "Profiling";
@@ -475,7 +475,7 @@ class CryostatMCPTest {
     }
 
     @Test
-    void testStartTargetRecordingThrowsJsonProcessingException() throws JsonProcessingException {
+    void testStartTargetRecordingThrowsJacksonException() throws JacksonException {
         long targetId = 123L;
         String recordingName = "test-recording";
         String templateName = "Profiling";
@@ -483,10 +483,10 @@ class CryostatMCPTest {
         long duration = 60L;
 
         when(objectMapper.writeValueAsString(any()))
-                .thenThrow(new JsonProcessingException("Test error") {});
+                .thenThrow(new JacksonException("Test error") {});
 
         assertThrows(
-                JsonProcessingException.class,
+                JacksonException.class,
                 () ->
                         cryostatMCP.startTargetRecording(
                                 targetId, recordingName, templateName, templateType, duration));

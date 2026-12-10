@@ -27,12 +27,12 @@ import io.cryostat.mcp.model.Health;
 import io.cryostat.mcp.model.RecordingDescriptor;
 import io.cryostat.mcp.model.Target;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.quarkiverse.mcp.server.MetaField;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import tools.jackson.core.JacksonException;
 
 /**
  * Directed tools that require a namespace parameter to route requests to a specific Cryostat
@@ -307,7 +307,7 @@ public class DirectedTools {
                     String templateType,
             @ToolArg(description = "The duration of the recording in seconds.", required = true)
                     long duration)
-            throws JsonProcessingException {
+            throws JacksonException {
         CryostatMCP mcp = instanceManager.createInstance(namespace);
         return mcp.startTargetRecording(
                 targetId, recordingName, templateName, templateType, duration);

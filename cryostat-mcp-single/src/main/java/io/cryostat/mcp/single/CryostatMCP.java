@@ -30,14 +30,14 @@ import io.cryostat.mcp.model.Health;
 import io.cryostat.mcp.model.RecordingDescriptor;
 import io.cryostat.mcp.model.Target;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkiverse.mcp.server.MetaField;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 public class CryostatMCP {
 
@@ -282,7 +282,7 @@ public class CryostatMCP {
                     String templateType,
             @ToolArg(description = "The duration of the recording in seconds.", required = true)
                     long duration)
-            throws JsonProcessingException {
+            throws JacksonException {
         return rest.startRecording(
                 targetId,
                 recordingName,
